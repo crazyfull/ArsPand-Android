@@ -31,6 +31,22 @@ Still open (optional): the current speed (bytes per second from the 1 s poller),
 Usage tab, and a running total across connections (ask the owner first; the server's `profiles[].totalRemaining` stays the real
 quota).
 
+## Ready-to-do task: stop when the server disconnected this device
+
+ArsPandServer disconnects a device when an administrator or the RADIUS server kills its session, for example when the account logs in on a
+second phone and only one is allowed. ArsPandCore then stops retrying and reports why: `arspand_core_disconnected(core)` = `0`,
+`ARSPAND_DISCONNECTED_BY_SERVER` (2) or `ARSPAND_USED_ON_ANOTHER_DEVICE` (3). API: ArsPandCore PR #22 (1.4.0), `docs/ArsPandCore.md`
+"Disconnected by the server". Server: ArsPandServer PR #9 (2.1.0).
+
+1. JNI: `coreDisconnected(handle)` in `arspand_jni.cpp` and `ArsPandNative.kt` (like `coreAuthRefused`).
+2. `TunnelVpnService`: in the 1 s poller, when it is not 0: stop the VPN completely (core and TUN), keep the reason for the UI and the
+   notification. **No automatic reconnect**, also not by a future auto-reconnect or always-on feature: it would take the place of the other
+   device again and the two would disconnect each other for ever.
+3. UI (English and Persian): "Your account is in use on another device" (3) / "The connection was closed by the server" (2), with the
+   normal Connect button. Pressing it creates a new core and connects as usual.
+
+The build needs an ArsPandCore with the function: `core_ref=master` after PR #22 is merged, before that `disconnected-status`.
+
 ## Open tasks (in order of likely priority)
 
 1. **MikroBase must document and handle `platform` / `appVersion`** in `docs/VPN_APP_API.md` (`platform`, `osVersion`, `appVersion`, `coreVersion` + the `User-Agent`; needs ArsPandCore PR #17 merged).
