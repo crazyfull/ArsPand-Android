@@ -12,9 +12,8 @@ is never logged. Redirects are not followed.
 Optional fields that tell the panel who asks (also sent with `notices/seen`): `platform` (`"android"`), `osVersion`
 (`"Android 14 (API 34)"`), `appVersion` (the app's `versionName`, e.g. `"0.1.0"`) and `coreVersion` (the ArsPandCore inside the
 app, added by the core itself, e.g. `"1.0.0"`). The same data is in the request header `User-Agent: ArsPand/0.1.0 (android;
-Android 14 (API 34)) core/1.0.0`. The app sets the first three once with `arspand_auth_set_client_info` (ArsPandCore PR
-"Send the app platform and version"). The panel (MikroBase `docs/VPN_APP_API.md`) must document and may store them; a server
-that does not know them ignores them.
+Android 14 (API 34)) core/1.0.0`. The app sets the first three once with `arspand_auth_set_client_info`. The panel documents and counts them
+(MikroBase `docs/VPN_APP_API.md`, "Client info"); an older server ignores them.
 
 ## Result codes (`arspand_auth_*` callbacks)
 

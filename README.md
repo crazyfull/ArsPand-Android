@@ -45,9 +45,7 @@ Secrets (the signing ones work in both; the token only in **Android APK**):
 
 ## Notes
 
-* The sessions list and Change password need an ArsPandCore with the sessions / password endpoints (PR "Sessions and password endpoints"); build the workflow with that `core_ref` until it is merged. Without it the app builds and says "not available".
-* The Connected page shows the traffic of the connection: build with an ArsPandCore that has the traffic counters (ArsPandCore master)
-  (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+* Build with ArsPandCore `master` (1.6.0 or newer): sessions, password change, traffic counters, the retry countdown.
 * The password is stored in the app-private preferences (`allowBackup` is off). Moving it to the Android Keystore is a
   known improvement.
 
