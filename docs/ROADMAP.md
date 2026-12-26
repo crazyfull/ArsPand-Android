@@ -52,6 +52,9 @@ quota).
 
 ## Known limitations and risks
 
+* Connected page duration / traffic vs the server's session: the app guesses when the server started a new session (GoAway
+  or 60 s outage). Exact numbers need the login answer of ArsPandServer to carry the session id (server + core + app).
+
 * The core's HTTP call and the tunnels share the account's password. Change password stops the VPN (a running core keeps the old
   password); the next Connect creates a new core with the new one.
 * A handshake shorter than 9 bytes with no 0xFF byte can be mistaken by the server for the start of an auth packet

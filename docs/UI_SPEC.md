@@ -131,7 +131,8 @@ Bottom bar with four tabs: Home, Usage, Plans, Account. The selected tab has a m
   server and username and returns to the Add account screen in re-auth mode.
 - A disabled account keeps its data, shows **Suspended** (red) and the warning card, cannot connect, and a running tunnel is
   stopped. The app asks the server again every 30 s while Connect is unavailable.
-- The system VPN is switched on only after a tunnel is connected. A reconnection restarts the duration and traffic at zero.
+- The system VPN is switched on only after a tunnel is connected. Duration and traffic are those of the server's session: a short drop continues them; a disconnect by the server or
+  an outage of 60 s or more restarts them at zero.
 - Sign out keeps the server address for the next sign-in.
 - The screen on/off state is passed to the core, which opens `maxTunnels` tunnels with the screen on and `minTunnels`
   with the screen off.

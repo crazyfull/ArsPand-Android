@@ -260,6 +260,7 @@ NATIVE(void, authSetSeller)(JNIEnv* env, jclass, jlong handle, jbyteArray seller
 extern "C" void arspand_auth_set_client_info(ArsPandAuth* auth, const char* platform, const char* os_version, const char* app_version) __attribute__((weak));
 extern "C" const char* arspand_core_version(void) __attribute__((weak));
 extern "C" int arspand_core_next_retry_ms(ArsPandCore* core) __attribute__((weak));
+extern "C" unsigned arspand_core_server_disconnects(ArsPandCore* core) __attribute__((weak));
 
 NATIVE(void, authSetClientInfo)(JNIEnv* env, jclass, jlong handle, jbyteArray platform, jbyteArray osVersion, jbyteArray appVersion)
 {
@@ -402,6 +403,11 @@ NATIVE(void, coreDestroy)(JNIEnv*, jclass, jlong handle)
 NATIVE(jint, coreConnectedTunnels)(JNIEnv*, jclass, jlong handle)
 {
     return handle ? arspand_core_connected_tunnels(asCore(handle)) : 0;
+}
+
+NATIVE(jint, coreServerDisconnects)(JNIEnv*, jclass, jlong handle)
+{
+    return (handle && arspand_core_server_disconnects) ? static_cast<jint>(arspand_core_server_disconnects(asCore(handle))) : 0;
 }
 
 NATIVE(jint, coreAuthRefused)(JNIEnv*, jclass, jlong handle)
