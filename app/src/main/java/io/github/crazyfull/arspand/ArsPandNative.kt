@@ -63,6 +63,8 @@ object ArsPandNative {
     @JvmStatic external fun coreDestroy(handle: Long)
     @JvmStatic external fun coreConnectedTunnels(handle: Long): Int
     @JvmStatic external fun coreAuthRefused(handle: Long): Int
+    /** How many times the server disconnected the user (its session is over then); 0 with a core without the function. */
+    @JvmStatic external fun coreServerDisconnects(handle: Long): Int
     @JvmStatic external fun coreSetScreenOff(handle: Long, screenOff: Boolean)
     @JvmStatic external fun coreUploadedBytes(handle: Long): Long
     @JvmStatic external fun coreDownloadedBytes(handle: Long): Long
