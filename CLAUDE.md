@@ -85,7 +85,7 @@ himself: do not change it. Decisions already taken (details in `docs/UI_SPEC.md`
 * Dates `2026-12-21`; sizes without trailing zeros (`1 GB`); durations in two units, no zero unit.
 * A waiting plan allows Connect. A suspended account or no usable plan never reaches the server or RADIUS.
 * The system VPN starts only after a tunnel is up, and stays up while a lost tunnel reconnects (no traffic outside it).
-* A reconnection is a new session: duration and traffic restart at zero.
+* Duration and traffic on the Connected page must match the server's (RADIUS) session.
 * Retries of a lost tunnel: 5, 10, ... 30 s (in the core).
 * Sign out keeps the server address. The keyboard closes when a form button is tapped.
 * No sample text in the server field. No "disconnect to change the server" text. Copy logs lives in Settings (gear).
