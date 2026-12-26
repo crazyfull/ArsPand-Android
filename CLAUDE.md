@@ -28,7 +28,7 @@ user  ->  Compose UI  ->  Repository (account, servers, notices)  ->  ArsPandCor
 
 | Repo | Visibility | Role |
 |---|---|---|
-| **ArsPandCore** | private | static core library + C API (`src/ArsPandCore.h`) + CLI. Dependencies: netRectorClient, RizWEB, patched BoringSSL. CI builds Linux/macOS/Windows (x86_64, arm64) and Android (4 ABIs). |
+| **ArsPandCore** | public or private (the owner switches it) | static core library + C API (`src/ArsPandCore.h`) + CLI. Dependencies: netRectorClient, RizWEB, patched BoringSSL. CI builds Linux/macOS/Windows (x86_64, arm64) and Android (4 ABIs). |
 | **ArsPandServer** | public | the tunnel server (was `mux-tunnelServer`). Accepts any handshake, then the auth packet, then the mux. RADIUS (libEZRadius) will be added later. |
 | **netRectorClient** | public | portable poll-based network library used by the core (sockets, TLS wrapper). |
 | **RizWEB** | public | HTTP client used by the core's `AuthClient`. |
@@ -53,13 +53,19 @@ ArsPandCore and this app depend on one **patched BoringSSL** (adds `SSL_set_reco
 
 ## Working in this repo
 
-* **There is no local Android build in Claude's sandbox** (Google and Maven hosts are blocked). The only compile check is
-  **GitHub Actions: Actions -> Android APK -> Run workflow**. Run it after every change and read the log
-  (`gh api repos/crazyfull/ArsPand-Android/actions/runs/<id>/jobs`, then the job's logs) before reporting success.
-  A run takes about 12 minutes (the core is built for 4 ABIs first).
-* The workflow **Android APK** needs the secret `ARSPAND_CORE_TOKEN` (a token that can read the private ArsPandCore). It exists now.
-  When ArsPandCore is public, **Android APK (public core)** (`android-public-core.yml`) builds the same without any token. A new
-  workflow file can only be run from Actions after it is on `master` (the owner merges the PR first).
+* **There is no local Android build in Claude's sandbox** (Google and Maven hosts are blocked). The only compile check of
+  the app is **GitHub Actions** (about 12 minutes; read the log with
+  `gh api repos/crazyfull/ArsPand-Android/actions/runs/<id>/jobs` before reporting success).
+  **The owner's Actions quota is limited** (said on 2026-12-26): do not start a run unless he asks. He builds by hand. Say
+  clearly in the report when the Kotlin code was not compiled.
+* **ArsPandCore does build and test in the sandbox** (Linux): `cmake -S . -B <dir> -G Ninja -DARSPAND_BUILD_TESTS=ON`,
+  `cmake --build <dir>`, `ctest --test-dir <dir>`. Do this for every core change.
+* Two workflows: **Android APK** (`android.yml`, needs the secret `ARSPAND_CORE_TOKEN`, for a private core) and **Android APK
+  (public core)** (`android-public-core.yml`, no token, for a public core). A new workflow file can only be run from Actions
+  after it is on `master`.
+* `gh` GraphQL may be blocked in the sandbox: open and read PRs with `gh api repos/<owner>/<repo>/pulls`.
+* Start every change from a fresh `origin/master` on a new branch: the owner merges quickly and pushes his own commits
+  (version bumps) in between.
 * Quick JNI syntax check on the host: compile `app/src/main/jni/arspand_jni.cpp` with `g++ -fsyntax-only -fpermissive`
   with a stub `android/log.h`, the JDK's `jni.h` and `ArsPandCore/src` on the include path (the JDK's
   `AttachCurrentThread(void**)` differs from the NDK's `JNIEnv**`, hence `-fpermissive`).
@@ -68,6 +74,21 @@ ArsPandCore and this app depend on one **patched BoringSSL** (adds `SSL_set_reco
 * Check that every `R.string`, `R.plurals`, `R.drawable` used in Kotlin exists in both `values` and `values-fa` (there
   was a script for it; the rule is simple: same keys in both languages).
 * A passing build is not a working VPN. Test on a device with a real account.
+
+## The owner's habits and decisions
+
+He reports problems as numbered lists, often with screenshots from his phone (a Galaxy S4, 360 dp wide, is the narrow test
+case), and tests on a real device with a RADIUS server behind ArsPandServer. He raises the version in `version.properties`
+himself: do not change it. Decisions already taken (details in `docs/UI_SPEC.md`; do not undo them without asking):
+
+* The app follows the phone's light / dark theme. Greens `#3EA857`, Connect button `#409456`.
+* Dates `2026-12-21`; sizes without trailing zeros (`1 GB`); durations in two units, no zero unit.
+* A waiting plan allows Connect. A suspended account or no usable plan never reaches the server or RADIUS.
+* The system VPN starts only after a tunnel is up, and stays up while a lost tunnel reconnects (no traffic outside it).
+* A reconnection is a new session: duration and traffic restart at zero.
+* Retries of a lost tunnel: 5, 10, ... 30 s (in the core).
+* Sign out keeps the server address. The keyboard closes when a form button is tapped.
+* No sample text in the server field. No "disconnect to change the server" text. Copy logs lives in Settings (gear).
 
 ## Testing history worth knowing
 
